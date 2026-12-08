@@ -4,6 +4,7 @@ export interface Env {
   DB: D1Database
   ASSETS: Fetcher
   HOPS_BASE_URL: string
+  HOPS_API_BASE_URL?: string
   HOPS_USE_FIXTURES?: string
   HOPS_SERVICE_USERNAME?: string
   HOPS_SERVICE_PASSWORD?: string
