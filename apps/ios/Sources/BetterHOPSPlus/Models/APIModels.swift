@@ -1,71 +1,61 @@
 import Foundation
 
-/// Normalized BFF types (aligned with `packages/shared` contract).
+struct ApiEnvelope<T: Codable & Sendable>: Codable, Sendable {
+    var data: T
+    var syncMeta: [String: String]?
+}
+
 struct UserProfile: Codable, Sendable, Equatable {
     var id: String
     var displayName: String
-    var email: String?
+    var department: String?
 }
 
 struct ServiceDay: Codable, Sendable, Identifiable, Equatable {
     var id: String
     var date: String
-    var title: String
-    var serviceType: String?
-    var departures: [String]?
+    var serviceName: String
+    var serviceCode: String?
+    var departTime: String?
+    var routeSummary: String?
+    var emphasis: String?
 }
 
 struct MyTurn: Codable, Sendable, Identifiable, Equatable {
     var id: String
     var date: String
     var role: String
-    var serviceName: String?
+    var roleLabel: String
     var period: String?
     var status: String?
-    var startTime: String?
 }
 
 struct CoverGap: Codable, Sendable, Identifiable, Equatable {
     var id: String
     var date: String
     var role: String
-    var serviceName: String?
+    var roleLabel: String
+    var serviceName: String
     var urgency: String?
-    var note: String?
+    var summary: String?
 }
 
 struct OpsCalendarEntry: Codable, Sendable, Identifiable, Equatable {
     var id: String
     var date: String
     var title: String
-    var category: String?
-    var allDay: Bool?
+    var kind: String?
+    var emphasis: String?
+    var description: String?
 }
 
 struct TodayDashboard: Codable, Sendable, Equatable {
-    var servicesToday: [ServiceDay]
-    var myNextTurn: MyTurn?
-    var openGapsCount: Int
-    var updatedAt: String?
-    var syncMeta: SyncMeta?
-}
-
-struct SyncMeta: Codable, Sendable, Equatable {
-    var etag: String?
-    var updatedAt: String?
-}
-
-struct ListEnvelope<T: Codable & Sendable>: Codable, Sendable {
-    var items: [T]
-    var syncMeta: SyncMeta?
+    var todayServices: [ServiceDay]
+    var nextTurn: MyTurn?
+    var gapCount: Int
 }
 
 struct LoginRequest: Codable, Sendable {
     var username: String
     var password: String
-}
-
-struct LoginResponse: Codable, Sendable {
-    var ok: Bool
-    var user: UserProfile?
 }

@@ -1,0 +1,26 @@
+{
+  "Shifts": [],
+  "Turns": [
+    {
+      "Date": "2026-12-08",
+      "Time": "10:15:00",
+      "EndTime": "14:00:00",
+      "Calendar": {
+        "Timetable": {
+          "Id": 9002,
+          "Name": "Cockle Train",
+          "Colour": "#2d5016"
+        }
+      },
+      "RosterRows": [
+        {
+          "Position": { "Name": "Driver", "Department": { "Name": "Loco" } },
+          "Column": { "Name": "AM" },
+          "Row": { "Name": "" },
+          "Turn": { "Id": 44002 },
+          "Status": { "Name": "Confirmed" }
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,8 @@
     "./hops/mappers": "./src/hops/mappers.ts",
     "./hops/readOnly": "./src/hops/readOnly.ts",
     "./hops/rawTypes": "./src/hops/rawTypes.ts",
+    "./hops/upstreamRaw": "./src/hops/upstreamRaw.ts",
+    "./hops/upstreamMappers": "./src/hops/upstreamMappers.ts",
     "./utils/adelaideDateTime": "./src/utils/adelaideDateTime.ts"
   },
   "scripts": {

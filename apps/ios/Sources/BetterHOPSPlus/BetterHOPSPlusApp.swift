@@ -2,15 +2,21 @@ import SwiftUI
 
 @main
 struct BetterHOPSPlusApp: App {
-    @StateObject private var store = AppStore()
+    @State private var state = AppState()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environmentObject(store)
-                .task {
-                    await store.loadCached()
+            Group {
+                if state.isAuthenticated {
+                    MainTabView(state: state)
+                } else {
+                    LoginView(state: state)
                 }
+            }
+            .preferredColorScheme(.dark)
+            .task {
+                await state.restoreSession()
+            }
         }
     }
 }

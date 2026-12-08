@@ -12,7 +12,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'pnpm --filter @bh/web build && pnpm exec wrangler dev --config apps/web/wrangler.toml --local',
+    command: 'pnpm --filter @bh/web build && cd apps/web && pnpm exec wrangler dev --local',
     url: 'http://localhost:8787/login',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
