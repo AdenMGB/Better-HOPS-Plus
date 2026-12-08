@@ -1,0 +1,25 @@
+{
+  "events": [
+    {
+      "eventId": "E-9001",
+      "eventDate": "2026-12-08",
+      "title": "Cockle Train — Victor Harbor",
+      "eventType": "service",
+      "serviceCode": "CCKL",
+      "details": "Tourist service"
+    },
+    {
+      "eventId": "E-9002",
+      "eventDate": "2026-12-15",
+      "title": "Loco inspection",
+      "eventType": "maintenance",
+      "details": "Steam loco 621"
+    },
+    {
+      "eventId": "E-9003",
+      "eventDate": "2026-12-20",
+      "title": "Ops briefing",
+      "eventType": "meeting"
+    }
+  ]
+}

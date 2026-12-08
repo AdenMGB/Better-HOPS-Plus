@@ -1,0 +1,20 @@
+[
+  {
+    "gapId": "g-501",
+    "serviceDate": "2026-06-08",
+    "roleCode": "GUARD",
+    "roleName": "Guard",
+    "serviceName": "Cockle Train",
+    "urgencyCode": "short-notice",
+    "description": "Guard needed — Goolwa departure"
+  },
+  {
+    "gapId": "g-502",
+    "serviceDate": "2026-06-22",
+    "roleCode": "STEWARD",
+    "roleName": "Steward",
+    "serviceName": "The Bugle",
+    "urgencyCode": "routine",
+    "description": "Steward vacancy"
+  }
+]

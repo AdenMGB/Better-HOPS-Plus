@@ -1,0 +1,9 @@
+# Copy to apps/web/.dev.vars for local wrangler dev. Never commit real values.
+
+HOPS_SERVICE_USERNAME=your-hops-username
+HOPS_SERVICE_PASSWORD=your-hops-password
+SESSION_SIGNING_SECRET=your-dev-secret-key-change-in-production
+HOPS_BASE_URL=https://hops.org.au
+HOPS_API_BASE_URL=https://api.hops.org.au
+HOPS_SERVICE_TOTP=
+HOPS_USE_FIXTURES=true

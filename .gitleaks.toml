@@ -1,0 +1,19 @@
+title = "Better HOPS Plus gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local placeholders and scanner docs."
+paths = [
+  '''docs/hops-api/fixtures/.*''',
+  '''semgrep/.*''',
+  '''e2e/.*''',
+  '''(^|/)\\.dev\\.vars\\.example''',
+]
+regexTarget = "line"
+regexes = [
+  '''your-dev-secret-key-change-in-production''',
+  '''your-hops-username''',
+  '''your-hops-password''',
+]

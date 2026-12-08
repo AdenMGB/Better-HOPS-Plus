@@ -1,0 +1,22 @@
+{
+  "account": {
+    "Id": 10001,
+    "Username": "volunteer.example",
+    "Fname": "Alex",
+    "Sname": "Volunteer",
+    "Email": "alex.volunteer@example.com"
+  },
+  "user": {
+    "Id": 20001,
+    "Account": { "Fname": "Alex", "Sname": "Volunteer" }
+  },
+  "railways": [
+    {
+      "Id": 501,
+      "Name": "Example Heritage Railway",
+      "NameShort": "EHR",
+      "Country": "AU",
+      "Timezone": "Australia/Adelaide"
+    }
+  ]
+}

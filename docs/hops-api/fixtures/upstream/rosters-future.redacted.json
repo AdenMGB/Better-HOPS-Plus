@@ -1,0 +1,42 @@
+{
+  "User": {
+    "Id": 20001,
+    "Account": { "Fname": "Alex", "Sname": "Volunteer" }
+  },
+  "Attributes": {
+    "RequestUserIdSame": true,
+    "ShowEmployeeColumn": false,
+    "CanViewPublishedCalendar": true
+  },
+  "Turns": [
+    {
+      "Date": "2026-12-14",
+      "Time": "09:30:00",
+      "EndTime": "16:45:00",
+      "Published": true,
+      "Calendar": {
+        "Notes": "Cockle Train operating day",
+        "Timetable": {
+          "Id": 9001,
+          "Name": "Cockle Train",
+          "Colour": "#8B2942",
+          "Metadata": "Goolwa — Victor Harbor"
+        }
+      },
+      "RosterRows": [
+        {
+          "Published": true,
+          "Position": {
+            "Name": "Guard",
+            "Department": { "Name": "Traffic" }
+          },
+          "Column": { "Name": "AM" },
+          "Row": { "Name": "Goolwa" },
+          "CompetenceLevel": { "Name": "Qualified" },
+          "Turn": { "Id": 44001, "Remarks": "Platform briefing 09:15" },
+          "Status": { "Name": "Confirmed", "Colour": "#299c39" }
+        }
+      ]
+    }
+  ]
+}

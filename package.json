@@ -1,0 +1,44 @@
+{
+  "name": "better-hops-plus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @bh/web dev",
+    "build": "pnpm -r build",
+    "lint": "eslint . --fix --cache",
+    "lint:ci": "eslint apps/web apps/desktop packages/shared/src --max-warnings 0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:create": "pnpm --filter @bh/db db:migrate:create",
+    "db:migrate:apply:local": "pnpm --filter @bh/db db:migrate:apply:local",
+    "db:migrate:apply:remote": "pnpm --filter @bh/db db:migrate:apply:remote",
+    "antislop": "node scripts/antislop.mjs",
+    "wrangler-policy": "node scripts/wrangler-policy.mjs",
+    "audit": "pnpm audit --audit-level=high",
+    "test:e2e": "playwright test",
+    "hops:smoke": "node scripts/hops-smoke-readonly.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@playwright/test": "^1.49.1",
+    "@tsconfig/node24": "^24.0.3",
+    "@types/node": "^24.10.1",
+    "@vitejs/plugin-vue": "^6.0.5",
+    "@vue/eslint-config-typescript": "^14.6.0",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "^9.39.1",
+    "eslint-plugin-vue": "~10.5.1",
+    "happy-dom": "^21.0.4",
+    "jiti": "^2.6.1",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.7",
+    "vue": "^3.5.47",
+    "wrangler": "^4.171.1"
+  }
+}

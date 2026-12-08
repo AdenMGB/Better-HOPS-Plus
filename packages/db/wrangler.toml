@@ -1,0 +1,7 @@
+name = "better-hops-db-migrations"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "better-hops-db"
+database_id = "00000000-0000-4000-8000-0000000b0001"

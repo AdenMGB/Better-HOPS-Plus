@@ -1,0 +1,29 @@
+{
+  "turns": [
+    {
+      "turnId": "T-1001",
+      "serviceDate": "2026-12-14",
+      "serviceId": "S-COCKLE-1412",
+      "roleCode": "GRD",
+      "roleName": "Guard",
+      "periodName": "Morning 09:30",
+      "gridRow": "Cockle Train",
+      "gridCol": "AM",
+      "volunteerName": "Alex Volunteer",
+      "statusCode": "filled",
+      "notes": "Victor Harbor platform briefing 09:15"
+    },
+    {
+      "turnId": "T-1002",
+      "serviceDate": "2026-12-21",
+      "serviceId": "S-STR-2112",
+      "roleCode": "DRV",
+      "roleName": "Driver",
+      "periodName": "Afternoon 14:00",
+      "gridRow": "Mount Barker",
+      "gridCol": "PM",
+      "volunteerName": "Alex Volunteer",
+      "statusCode": "filled"
+    }
+  ]
+}
