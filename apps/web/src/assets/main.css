@@ -2,7 +2,9 @@
 
 @theme {
   --color-ranger-gold: #d4a853;
+  --color-ranger-gold-bright: #e8c06a;
   --color-ranger-burgundy: #7f1d1d;
+  --color-ranger-burgundy-deep: #450a0a;
   --color-ranger-slate: #1c1917;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -13,7 +15,83 @@
     @apply antialiased;
   }
 
+  body {
+    @apply text-stone-100;
+  }
+
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-amber-400/80;
+    @apply outline-2 outline-offset-2 outline-ranger-gold/80;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .text-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-ranger-gold;
+  }
+
+  .text-page-title {
+    @apply text-2xl font-semibold tracking-tight text-stone-50;
+  }
+
+  .text-section-title {
+    @apply text-lg font-semibold tracking-tight text-stone-100;
+  }
+
+  .text-body-muted {
+    @apply text-sm leading-relaxed text-stone-300;
+  }
+
+  .text-caption {
+    @apply text-xs font-medium uppercase tracking-wide text-stone-400;
+  }
+
+  .card-surface {
+    @apply rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-sm;
+  }
+
+  .card-interactive {
+    @apply rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-sm transition-all duration-200;
+    @apply hover:-translate-y-0.5 hover:border-ranger-gold/25 hover:shadow-md hover:shadow-ranger-burgundy/20;
+  }
+
+  .card-stat {
+    @apply rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-sm transition-all duration-200;
+    @apply hover:-translate-y-0.5 hover:border-ranger-gold/25 hover:shadow-md hover:shadow-ranger-burgundy/20;
+  }
+
+  .card-stat-value {
+    @apply text-3xl font-bold tabular-nums tracking-tight text-ranger-gold;
+  }
+
+  .divider-gold {
+    @apply h-px w-12 bg-gradient-to-r from-ranger-gold/80 to-transparent;
+  }
+
+  .input-field {
+    @apply mt-1 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-stone-100 transition-colors duration-200;
+    @apply focus-visible:border-ranger-gold/50 focus-visible:outline-ranger-gold/80;
+  }
+
+  .btn-primary {
+    @apply rounded-lg bg-ranger-burgundy px-4 py-2.5 font-semibold text-stone-50 transition-all duration-200;
+    @apply hover:bg-red-900 hover:shadow-md hover:shadow-ranger-burgundy/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .empty-state {
+    @apply rounded-xl border border-dashed border-stone-700 bg-stone-900/50 px-6 py-10 text-center;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-stone-800/80;
   }
 }

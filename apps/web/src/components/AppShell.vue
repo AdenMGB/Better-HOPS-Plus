@@ -3,6 +3,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { computed } from 'vue'
 import { useSessionStore } from '../stores/session'
 import {
+  BookOpenIcon,
   CalendarDaysIcon,
   HomeIcon,
   UserGroupIcon,
@@ -17,6 +18,7 @@ const nav = [
   { name: 'My roster', to: '/roster', icon: ClipboardDocumentListIcon },
   { name: 'Cover gaps', to: '/gaps', icon: UserGroupIcon },
   { name: 'Calendar', to: '/calendar', icon: CalendarDaysIcon },
+  { name: 'Glossary', to: '/glossary', icon: BookOpenIcon },
 ]
 
 const title = computed(() => {

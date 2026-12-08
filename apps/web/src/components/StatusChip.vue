@@ -17,7 +17,7 @@ const labels: Record<string, string> = {
 }
 
 const classes: Record<string, string> = {
-  mine: 'bg-amber-500/20 text-amber-200 ring-amber-500/40',
+  mine: 'bg-ranger-gold/15 text-ranger-gold-bright ring-ranger-gold/35',
   filled: 'bg-emerald-500/15 text-emerald-200 ring-emerald-500/30',
   vacant: 'bg-red-500/15 text-red-200 ring-red-500/30',
   offered: 'bg-sky-500/15 text-sky-200 ring-sky-500/30',
@@ -30,7 +30,7 @@ const classes: Record<string, string> = {
 
 <template>
   <span
-    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset"
+    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset transition-transform duration-200"
     :class="classes[props.status] ?? classes.unknown"
   >
     {{ labels[props.status] ?? props.status }}

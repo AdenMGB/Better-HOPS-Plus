@@ -29,6 +29,11 @@ const router = createRouter({
       name: 'calendar',
       component: () => import('../views/CalendarView.vue'),
     },
+    {
+      path: '/glossary',
+      name: 'glossary',
+      component: () => import('../views/GlossaryView.vue'),
+    },
   ],
 })
 

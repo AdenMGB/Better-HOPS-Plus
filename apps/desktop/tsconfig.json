@@ -12,7 +12,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@bh/shared": ["../../packages/shared/src"],
-      "@bh/shared/*": ["../../packages/shared/src/*"]
+      "@bh/shared/*": ["../../packages/shared/src/*"],
+      "@bh/web/*": ["../web/src/*"]
     }
   },
   "include": ["env.d.ts", "src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
