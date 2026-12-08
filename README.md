@@ -33,6 +33,10 @@ Set `apps/web/.dev.vars` from `.dev.vars.example` (never commit secrets).
 
 Rotate any credentials that were ever pasted into chat.
 
+## Quick deploy unblock
+
+Until GitHub repository secrets **`CLOUDFLARE_API_TOKEN`** and **`CLOUDFLARE_ACCOUNT_ID`** are set, `.github/workflows/deploy.yml` cannot deploy or run D1 migrations; replace the placeholder `database_id` in `apps/web/wrangler.toml` and `packages/db/wrangler.toml` after `wrangler d1 create better-hops-db`, then add Wrangler secrets **`SESSION_SIGNING_SECRET`**, **`HOPS_SERVICE_USERNAME`**, and **`HOPS_SERVICE_PASSWORD`** as needed. Step-by-step: [docs/deploy.md](docs/deploy.md).
+
 ## HOPS
 
 Read-only by design. See `docs/hops-api/endpoints.md`. Local dev defaults to fixtures (`HOPS_USE_FIXTURES=true` in `wrangler.toml`).
