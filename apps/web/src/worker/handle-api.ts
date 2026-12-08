@@ -43,6 +43,15 @@ export async function handleApiRequest(request: Request, env: Env, ctx: Executio
   const url = new URL(request.url)
   const path = url.pathname
 
+  if (path === '/api/health' && request.method === 'GET') {
+    return json({
+      data: {
+        ok: true,
+        hopsFixtures: env.HOPS_USE_FIXTURES === 'true',
+      },
+    })
+  }
+
   if (path === '/api/auth/login' && request.method === 'POST') {
     const body = (await request.json()) as { username?: string; password?: string }
     if (!body.username || !body.password) {
