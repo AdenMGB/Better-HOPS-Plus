@@ -40,6 +40,8 @@ The deploy workflow fails early (before `pnpm install` / Wrangler):
 1. Job **Verify Cloudflare GitHub secrets** — exits if `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` repo secrets are unset.
 2. Step **Resolve D1 database_id** — if `D1_DATABASE_ID` (repository variable or secret) is set, replaces the bootstrap placeholder in both `wrangler.toml` files; otherwise requires the real id committed. Exits if either file still has the placeholder `database_id`.
 
+After a successful Worker deploy, step **Sync optional GitHub secrets to Worker** (`continue-on-error: true`) pushes any configured repository secrets `SESSION_SIGNING_SECRET`, `HOPS_SERVICE_USERNAME`, and `HOPS_SERVICE_PASSWORD` to the Worker via `wrangler secret put` (values are never logged). Omit a secret in GitHub to skip it; set secrets manually with the Wrangler CLI below if you prefer not to store them in Actions.
+
 ## Deploy blockers (Cloud Agent / CI)
 
 Production deploy **does not run** until these are configured:
@@ -48,7 +50,7 @@ Production deploy **does not run** until these are configured:
 |--------|----------|
 | Missing `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` in GitHub repo secrets | Deploy workflow job **Verify Cloudflare GitHub secrets** |
 | Placeholder D1 `database_id` and no `D1_DATABASE_ID` in GitHub | Deploy workflow **Resolve D1 database_id** step; set variable/secret or commit id after `wrangler d1 create better-hops-db` (see Bootstrap D1) |
-| Optional Wrangler secrets | `SESSION_SIGNING_SECRET`, `HOPS_SERVICE_USERNAME`, `HOPS_SERVICE_PASSWORD` via dashboard or `wrangler secret put` |
+| Optional Worker secrets | Add repo secrets `SESSION_SIGNING_SECRET` (recommended), and optionally `HOPS_SERVICE_USERNAME` / `HOPS_SERVICE_PASSWORD` — CI syncs them after deploy; or use dashboard / `wrangler secret put` (see Wrangler secrets above) |
 | DNS for `bh.adenmgb.com` | Custom domain route on the Worker |
 
 Rotate any credentials that were ever pasted into chat (see README).
