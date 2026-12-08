@@ -1,0 +1,26 @@
+name = "better-hops-plus"
+main = "src/worker/index.ts"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+routes = [
+  { pattern = "bh.adenmgb.com", custom_domain = true }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "better-hops-db"
+database_id = "00000000-0000-4000-8000-0000000b0001"
+
+[dev]
+ip = "localhost"
+port = 8787
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+HOPS_USE_FIXTURES = "true"
+HOPS_BASE_URL = "https://hops.org.au"

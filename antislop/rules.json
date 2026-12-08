@@ -1,0 +1,32 @@
+{
+  "allow": ["border-stone-700", "bg-stone-900"],
+  "ignorePaths": [
+    "node_modules",
+    "dist",
+    ".git",
+    ".wrangler",
+    "coverage",
+    "playwright-report",
+    "test-results",
+    "antislop",
+    "docs/hops-api"
+  ],
+  "extensions": [".vue", ".css", ".html", ".ts", ".js", ".mjs"],
+  "rules": [
+    {
+      "id": "ycw-cream-clone",
+      "description": "YCW cream surfaces are not the Steam Ranger palette.",
+      "pattern": "bg-\\[#f5f2ea\\]|bg-cream"
+    },
+    {
+      "id": "inter-font",
+      "description": "Use the system font stack from design tokens.",
+      "pattern": "\\bInter\\b|@fontsource/inter"
+    },
+    {
+      "id": "assistant-prose",
+      "description": "Assistant prose does not belong in templates.",
+      "pattern": "Certainly!|As an AI|I'd be happy to|Let me know if you need"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+rules:
+  - id: sql-string-concat
+    languages: [javascript, typescript]
+    message: Avoid string-concatenated SQL
+    severity: ERROR
+    pattern-either:
+      - pattern: $DB.prepare($A + $B)
+      - pattern: $DB.exec($A + $B)

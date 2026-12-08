@@ -1,0 +1,145 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main, cursor/**]
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    name: Gitleaks
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz | tar -xz gitleaks
+          sudo mv gitleaks /usr/local/bin/gitleaks
+      - run: gitleaks detect --no-git --source . --config .gitleaks.toml --redact --verbose
+
+  semgrep:
+    runs-on: ubuntu-latest
+    name: Semgrep
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config semgrep --error --metrics=off --exclude node_modules --exclude dist
+
+  dependencies:
+    runs-on: ubuntu-latest
+    name: Audit and Trivy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit
+        id: pnpm-audit
+        continue-on-error: true
+        run: pnpm run audit
+      - name: Trivy lockfile
+        if: always()
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: pnpm-lock.yaml
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+      - name: Audit gate
+        if: always() && steps.pnpm-audit.outcome == 'failure'
+        run: exit 1
+
+  antislop:
+    runs-on: ubuntu-latest
+    name: Anti-slop and Wrangler policy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/antislop.mjs
+      - run: node scripts/wrangler-policy.mjs
+
+  lint-hardened:
+    runs-on: ubuntu-latest
+    name: ESLint (hardened paths)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint:ci
+
+  unit:
+    runs-on: ubuntu-latest
+    name: Unit tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    name: Playwright smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+  build:
+    runs-on: ubuntu-latest
+    name: Build packages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r build
+
+  ios-build:
+    runs-on: ubuntu-latest
+    name: iOS xtool build
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift package tests
+        working-directory: apps/ios
+        run: |
+          if command -v swift >/dev/null 2>&1; then
+            swift test
+          else
+            echo "Swift toolchain not installed — skip (documented blocker)"
+          fi

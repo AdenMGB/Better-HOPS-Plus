@@ -1,0 +1,13 @@
+{
+  "name": "@bh/db",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "db:migrate:create": "wrangler d1 migrations create better-hops-db",
+    "db:migrate:apply:local": "wrangler d1 migrations apply better-hops-db --local",
+    "db:migrate:apply:remote": "wrangler d1 migrations apply better-hops-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}

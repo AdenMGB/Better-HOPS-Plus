@@ -2,11 +2,15 @@ import SwiftUI
 
 @main
 struct BetterHOPSPlusApp: App {
-    @State private var appState = AppState()
+    @StateObject private var store = AppStore()
 
     var body: some Scene {
         WindowGroup {
-            ContentView(state: appState)
+            ContentView()
+                .environmentObject(store)
+                .task {
+                    await store.loadCached()
+                }
         }
     }
 }

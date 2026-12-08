@@ -1,0 +1,17 @@
+[
+  {
+    "eventId": "e-1",
+    "eventDate": "2026-06-01",
+    "title": "Cockle Train — public service",
+    "serviceCode": "CT",
+    "eventType": "service",
+    "details": "Goolwa ↔ Victor Harbor"
+  },
+  {
+    "eventId": "e-2",
+    "eventDate": "2026-06-05",
+    "title": "Track inspection",
+    "eventType": "maintenance",
+    "details": "Section Victor Harbor north"
+  }
+]

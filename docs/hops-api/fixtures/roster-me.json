@@ -1,0 +1,27 @@
+[
+  {
+    "turnId": "t-1001",
+    "serviceId": "s-240601",
+    "serviceDate": "2026-06-01",
+    "roleCode": "GUARD",
+    "roleName": "Guard",
+    "periodName": "Morning 09:30",
+    "gridRow": "Goolwa",
+    "gridCol": "AM",
+    "volunteerName": "Alex Volunteer",
+    "statusCode": "confirmed",
+    "notes": "Cockle Train — platform briefing 09:15"
+  },
+  {
+    "turnId": "t-1002",
+    "serviceId": "s-240615",
+    "serviceDate": "2026-06-15",
+    "roleCode": "DRIVER",
+    "roleName": "Driver",
+    "periodName": "Afternoon 14:00",
+    "gridRow": "Victor Harbor",
+    "gridCol": "PM",
+    "volunteerName": "Alex Volunteer",
+    "statusCode": "confirmed"
+  }
+]

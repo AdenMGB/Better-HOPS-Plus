@@ -1,0 +1,9 @@
+rules:
+  - id: vue-v-html
+    languages: [generic]
+    paths:
+      include:
+        - "*.vue"
+    message: Avoid v-html unless sanitized
+    severity: WARNING
+    pattern: v-html=

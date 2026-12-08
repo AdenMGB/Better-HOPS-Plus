@@ -1,0 +1,13 @@
+{
+  "services": [
+    {
+      "serviceId": "s-today-1",
+      "serviceDate": "2026-06-01",
+      "serviceCode": "CT",
+      "serviceName": "Cockle Train",
+      "departureTime": "09:30",
+      "route": "Goolwa → Victor Harbor"
+    }
+  ],
+  "gaps": 2
+}

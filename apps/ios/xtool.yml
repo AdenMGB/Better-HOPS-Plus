@@ -1,3 +1,11 @@
-version: 1
-bundleID: com.adenmgb.BetterHOPSPlus
-product: Better HOPS Plus
+# xtool configuration — build on Linux CI where Swift toolchain is available.
+# See https://xtool.sh
+
+name: BetterHOPSPlus
+bundleID: com.adenmgb.betterhopsplus
+version: "0.1.0"
+platform: iOS
+deploymentTarget: "17.0"
+scheme: BetterHOPSPlus
+sources:
+  - Sources/BetterHOPSPlus
