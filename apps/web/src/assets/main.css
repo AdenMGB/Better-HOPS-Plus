@@ -55,6 +55,10 @@
     @apply text-xs font-medium uppercase tracking-wide text-stone-400;
   }
 
+  .card-surface {
+    @apply rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-sm;
+  }
+
   .card-interactive {
     @apply rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-sm transition-all duration-200;
     @apply hover:-translate-y-0.5 hover:border-ranger-gold/25 hover:shadow-md hover:shadow-ranger-burgundy/20;
@@ -81,5 +85,13 @@
   .btn-primary {
     @apply rounded-lg bg-ranger-burgundy px-4 py-2.5 font-semibold text-stone-50 transition-all duration-200;
     @apply hover:bg-red-900 hover:shadow-md hover:shadow-ranger-burgundy/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .empty-state {
+    @apply rounded-xl border border-dashed border-stone-700 bg-stone-900/50 px-6 py-10 text-center;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-stone-800/80;
   }
 }
