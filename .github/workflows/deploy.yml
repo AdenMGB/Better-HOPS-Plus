@@ -7,11 +7,53 @@ on:
   workflow_dispatch:
 
 jobs:
+  check-cloudflare-secrets:
+    runs-on: ubuntu-latest
+    name: Verify Cloudflare GitHub secrets
+    steps:
+      - name: Fail fast when deploy secrets are missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN (Wrangler deploy + D1 migrations)."
+            missing=1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing repository secret CLOUDFLARE_ACCOUNT_ID."
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            echo "Add secrets under Settings → Secrets and variables → Actions."
+            echo "See docs/deploy.md for bootstrap steps (D1 database_id and Wrangler secrets)."
+            exit 1
+          fi
+
   deploy:
+    needs: check-cloudflare-secrets
     runs-on: ubuntu-latest
     name: Deploy Better HOPS Plus
     steps:
       - uses: actions/checkout@v4
+
+      - name: Fail fast when D1 database_id is still a placeholder
+        run: |
+          PLACEHOLDER='00000000-0000-4000-8000-0000000b0001'
+          found=0
+          for f in apps/web/wrangler.toml packages/db/wrangler.toml; do
+            if grep -q "database_id = \"$PLACEHOLDER\"" "$f"; then
+              echo "::error::$f still uses the placeholder D1 database_id ($PLACEHOLDER)."
+              found=1
+            fi
+          done
+          if [ "$found" -ne 0 ]; then
+            echo "Create the database and replace database_id in both wrangler.toml files:"
+            echo "  pnpm exec wrangler d1 create better-hops-db"
+            echo "Full steps: docs/deploy.md (Bootstrap D1)."
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v3
         with:
