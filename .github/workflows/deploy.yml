@@ -7,7 +7,32 @@ on:
   workflow_dispatch:
 
 jobs:
+  check-cloudflare-secrets:
+    runs-on: ubuntu-latest
+    name: Verify Cloudflare GitHub secrets
+    steps:
+      - name: Fail fast when deploy secrets are missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN (Wrangler deploy + D1 migrations)."
+            missing=1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing repository secret CLOUDFLARE_ACCOUNT_ID."
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            echo "Add secrets under Settings → Secrets and variables → Actions."
+            echo "See README.md and docs/deploy.md for D1 database_id and Wrangler secret setup."
+            exit 1
+          fi
+
   deploy:
+    needs: check-cloudflare-secrets
     runs-on: ubuntu-latest
     name: Deploy Better HOPS Plus
     steps:
@@ -40,3 +65,20 @@ jobs:
           workingDirectory: apps/web
           wranglerVersion: "4"
           command: deploy
+
+      - name: Set Worker secrets
+        continue-on-error: true
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "${{ secrets.SESSION_SIGNING_SECRET }}" ]; then
+            printf '%s' "${{ secrets.SESSION_SIGNING_SECRET }}" | pnpm exec wrangler secret put SESSION_SIGNING_SECRET
+          fi
+          if [ -n "${{ secrets.HOPS_SERVICE_USERNAME }}" ]; then
+            printf '%s' "${{ secrets.HOPS_SERVICE_USERNAME }}" | pnpm exec wrangler secret put HOPS_SERVICE_USERNAME
+          fi
+          if [ -n "${{ secrets.HOPS_SERVICE_PASSWORD }}" ]; then
+            printf '%s' "${{ secrets.HOPS_SERVICE_PASSWORD }}" | pnpm exec wrangler secret put HOPS_SERVICE_PASSWORD
+          fi
