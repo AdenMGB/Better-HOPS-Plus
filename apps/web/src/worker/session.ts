@@ -14,10 +14,17 @@ function signingSecret(env: Env): string {
   return env.SESSION_SIGNING_SECRET || 'dev-insecure-change-me'
 }
 
+function sessionCookieFlags(request: Request): string {
+  const secure =
+    new URL(request.url).protocol === 'https:' || request.headers.get('X-Forwarded-Proto') === 'https'
+  return `Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`
+}
+
 export async function issueSessionCookie(
   env: Env,
   user: { userId: string; displayName: string },
   hopsCookieBlob: string,
+  request: Request,
 ): Promise<string> {
   const sid = crypto.randomUUID()
   const exp = Date.now() + TTL_MS
@@ -31,7 +38,7 @@ export async function issueSessionCookie(
 
   const payload = encodeSessionPayload({ sid, userId: user.userId, displayName: user.displayName, exp })
   const sig = await signSession(payload, signingSecret(env))
-  return `${COOKIE}=${payload}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${TTL_MS / 1000}`
+  return `${COOKIE}=${payload}.${sig}; ${sessionCookieFlags(request)}; Max-Age=${TTL_MS / 1000}`
 }
 
 export async function readSession(request: Request, env: Env): Promise<SessionPayload | null> {
@@ -59,7 +66,7 @@ export async function destroySession(request: Request, env: Env): Promise<string
   if (session) {
     await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(session.sid).run()
   }
-  return `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+  return `${COOKIE}=; ${sessionCookieFlags(request)}; Max-Age=0`
 }
 
 export async function getHopsCookieBlob(env: Env, session: SessionPayload): Promise<string | null> {

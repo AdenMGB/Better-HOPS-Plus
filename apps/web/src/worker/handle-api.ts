@@ -50,10 +50,15 @@ export async function handleApiRequest(request: Request, env: Env, ctx: Executio
     }
     try {
       const { profile, cookieBlob } = await hopsLogin(env, body.username, body.password)
-      const setCookie = await issueSessionCookie(env, {
-        userId: profile.userId,
-        displayName: profile.displayName,
-      }, cookieBlob)
+      const setCookie = await issueSessionCookie(
+        env,
+        {
+          userId: profile.userId,
+          displayName: profile.displayName,
+        },
+        cookieBlob,
+        request,
+      )
       return json(
         { data: { id: profile.userId, displayName: profile.displayName, department: profile.department } },
         200,
