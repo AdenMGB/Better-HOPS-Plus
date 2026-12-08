@@ -46,6 +46,8 @@ final class AppState {
         myTurns = []
         calendarEntries = []
         coverGaps = []
+        usingOfflineData = false
+        lastSnapshotAt = nil
     }
 
     func refreshAll() async {
@@ -61,12 +63,12 @@ final class AppState {
         isLoadingHome = true
         defer { isLoadingHome = false }
         do {
-            dashboard = try await api.fetchDashboard()
-            usingOfflineData = false
-            lastSnapshotAt = await snapshots.savedAt(resource: .dashboard)
+            let (value, source) = try await api.fetchDashboard()
+            dashboard = value
+            applyFetchSource(source, resource: .dashboard)
             lastError = nil
         } catch {
-            await loadOfflineFlags(for: .dashboard)
+            await loadDashboardFromSnapshotIfNeeded()
             lastError = error.localizedDescription
         }
     }
@@ -76,19 +78,12 @@ final class AppState {
         isLoadingRoster = true
         defer { isLoadingRoster = false }
         do {
-            myTurns = try await api.fetchMyRoster()
-            usingOfflineData = false
-            lastSnapshotAt = await snapshots.savedAt(resource: .rosterMe)
+            let (items, source) = try await api.fetchMyRoster()
+            myTurns = items
+            applyFetchSource(source, resource: .rosterMe)
             lastError = nil
         } catch {
-            if let cached: ListEnvelope<MyTurn> = await snapshots.load(
-                ListEnvelope<MyTurn>.self,
-                resource: .rosterMe
-            ) {
-                myTurns = cached.items
-                usingOfflineData = true
-                lastSnapshotAt = await snapshots.savedAt(resource: .rosterMe)
-            }
+            await loadRosterFromSnapshotIfNeeded()
             lastError = error.localizedDescription
         }
     }
@@ -101,19 +96,12 @@ final class AppState {
         let start = calendar.date(byAdding: .month, value: -1, to: Date()) ?? Date()
         let end = calendar.date(byAdding: .month, value: 2, to: Date()) ?? Date()
         do {
-            calendarEntries = try await api.fetchCalendar(from: start, to: end)
-            usingOfflineData = false
-            lastSnapshotAt = await snapshots.savedAt(resource: .calendar)
+            let (items, source) = try await api.fetchCalendar(from: start, to: end)
+            calendarEntries = items.sorted { $0.date < $1.date }
+            applyFetchSource(source, resource: .calendar)
             lastError = nil
         } catch {
-            if let cached: ListEnvelope<OpsCalendarEntry> = await snapshots.load(
-                ListEnvelope<OpsCalendarEntry>.self,
-                resource: .calendar
-            ) {
-                calendarEntries = cached.items
-                usingOfflineData = true
-                lastSnapshotAt = await snapshots.savedAt(resource: .calendar)
-            }
+            await loadCalendarFromSnapshotIfNeeded()
             lastError = error.localizedDescription
         }
     }
@@ -123,25 +111,50 @@ final class AppState {
         isLoadingGaps = true
         defer { isLoadingGaps = false }
         do {
-            coverGaps = try await api.fetchCoverGaps()
+            let (items, source) = try await api.fetchCoverGaps()
+            coverGaps = items
+            applyFetchSource(source, resource: .gaps)
             lastError = nil
         } catch {
-            if let cached: ListEnvelope<CoverGap> = await snapshots.load(
-                ListEnvelope<CoverGap>.self,
-                resource: .gaps
-            ) {
-                coverGaps = cached.items
-                usingOfflineData = true
-            }
+            await loadGapsFromSnapshotIfNeeded()
             lastError = error.localizedDescription
         }
     }
 
-    private func loadOfflineFlags(for resource: SnapshotResource) async {
-        if let cached: TodayDashboard = await snapshots.load(TodayDashboard.self, resource: resource) {
+    private func applyFetchSource(_ source: APIFetchSource, resource: SnapshotResource) async {
+        usingOfflineData = source == .offlineSnapshot
+        lastSnapshotAt = await snapshots.savedAt(resource: resource)
+    }
+
+    private func loadDashboardFromSnapshotIfNeeded() async {
+        if let cached: TodayDashboard = await snapshots.load(TodayDashboard.self, resource: .dashboard) {
             dashboard = cached
             usingOfflineData = true
-            lastSnapshotAt = await snapshots.savedAt(resource: resource)
+            lastSnapshotAt = await snapshots.savedAt(resource: .dashboard)
+        }
+    }
+
+    private func loadRosterFromSnapshotIfNeeded() async {
+        if let cached: [MyTurn] = await snapshots.load([MyTurn].self, resource: .rosterMe) {
+            myTurns = cached
+            usingOfflineData = true
+            lastSnapshotAt = await snapshots.savedAt(resource: .rosterMe)
+        }
+    }
+
+    private func loadCalendarFromSnapshotIfNeeded() async {
+        if let cached: [OpsCalendarEntry] = await snapshots.load([OpsCalendarEntry].self, resource: .calendar) {
+            calendarEntries = cached.sorted { $0.date < $1.date }
+            usingOfflineData = true
+            lastSnapshotAt = await snapshots.savedAt(resource: .calendar)
+        }
+    }
+
+    private func loadGapsFromSnapshotIfNeeded() async {
+        if let cached: [CoverGap] = await snapshots.load([CoverGap].self, resource: .gaps) {
+            coverGaps = cached
+            usingOfflineData = true
+            lastSnapshotAt = await snapshots.savedAt(resource: .gaps)
         }
     }
 }
