@@ -101,3 +101,27 @@ jobs:
           workingDirectory: apps/web
           wranglerVersion: "4"
           command: deploy
+
+      - name: Sync optional GitHub secrets to Worker
+        continue-on-error: true
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SESSION_SIGNING_SECRET: ${{ secrets.SESSION_SIGNING_SECRET }}
+          HOPS_SERVICE_USERNAME: ${{ secrets.HOPS_SERVICE_USERNAME }}
+          HOPS_SERVICE_PASSWORD: ${{ secrets.HOPS_SERVICE_PASSWORD }}
+        run: |
+          sync_secret() {
+            name="$1"
+            value="$2"
+            if [ -z "$value" ]; then
+              return 0
+            fi
+            printf '%s' "$value" | pnpm exec wrangler secret put "$name"
+            echo "Synced repository secret $name to Worker (value not logged)."
+          }
+
+          sync_secret SESSION_SIGNING_SECRET "$SESSION_SIGNING_SECRET"
+          sync_secret HOPS_SERVICE_USERNAME "$HOPS_SERVICE_USERNAME"
+          sync_secret HOPS_SERVICE_PASSWORD "$HOPS_SERVICE_PASSWORD"
