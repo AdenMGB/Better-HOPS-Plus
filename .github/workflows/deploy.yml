@@ -38,19 +38,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fail fast when D1 database_id is still a placeholder
+      - name: Resolve D1 database_id (GitHub variable/secret or wrangler.toml)
+        env:
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID || secrets.D1_DATABASE_ID }}
         run: |
           PLACEHOLDER='00000000-0000-4000-8000-0000000b0001'
+          WRANGLER_FILES=(apps/web/wrangler.toml packages/db/wrangler.toml)
+
+          if [ -n "$D1_DATABASE_ID" ]; then
+            if ! printf '%s' "$D1_DATABASE_ID" | grep -qE '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'; then
+              echo "::error::D1_DATABASE_ID is set but is not a valid UUID."
+              exit 1
+            fi
+            for f in "${WRANGLER_FILES[@]}"; do
+              if grep -q "database_id = \"$PLACEHOLDER\"" "$f"; then
+                sed -i "s/database_id = \"$PLACEHOLDER\"/database_id = \"$D1_DATABASE_ID\"/" "$f"
+                echo "Patched placeholder database_id in $f from D1_DATABASE_ID."
+              fi
+            done
+          fi
+
           found=0
-          for f in apps/web/wrangler.toml packages/db/wrangler.toml; do
+          for f in "${WRANGLER_FILES[@]}"; do
             if grep -q "database_id = \"$PLACEHOLDER\"" "$f"; then
               echo "::error::$f still uses the placeholder D1 database_id ($PLACEHOLDER)."
               found=1
             fi
           done
           if [ "$found" -ne 0 ]; then
-            echo "Create the database and replace database_id in both wrangler.toml files:"
-            echo "  pnpm exec wrangler d1 create better-hops-db"
+            echo "Create the database, then either:"
+            echo "  • Set repository variable or secret D1_DATABASE_ID (Settings → Secrets and variables → Actions), or"
+            echo "  • Commit the real database_id in both wrangler.toml files after:"
+            echo "      pnpm exec wrangler d1 create better-hops-db"
             echo "Full steps: docs/deploy.md (Bootstrap D1)."
             exit 1
           fi
