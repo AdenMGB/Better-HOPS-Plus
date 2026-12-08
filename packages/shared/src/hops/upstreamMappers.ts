@@ -23,7 +23,7 @@ function statusCode(row: HopsRosterRowUpstream, turn?: HopsTurnUpstream): string
 export function mapAccountInfoToWorkerProfile(raw: HopsAccountInfoUpstream): {
   userId: string
   displayName: string
-  department?: string
+  department: string
 } {
   const account = raw.account
   const user = raw.user
@@ -34,7 +34,7 @@ export function mapAccountInfoToWorkerProfile(raw: HopsAccountInfoUpstream): {
   return {
     userId: String(user?.Id ?? account?.Id ?? ''),
     displayName: displayName || account?.Username || 'Volunteer',
-    department: raw.railways[0]?.NameShort ?? raw.railways[0]?.Name,
+    department: raw.railways[0]?.NameShort ?? raw.railways[0]?.Name ?? '',
   }
 }
 
