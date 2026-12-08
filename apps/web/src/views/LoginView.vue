@@ -29,10 +29,11 @@ async function submit() {
 <template>
   <div
     v-motion-fade-visible
-    class="mx-auto max-w-md rounded-2xl border border-stone-800 bg-stone-900/90 p-8 shadow-xl"
+    class="mx-auto max-w-md rounded-2xl border border-stone-800 bg-gradient-to-b from-stone-900 to-ranger-burgundy-deep/40 p-8 shadow-xl shadow-black/40 ring-1 ring-ranger-gold/10"
   >
-    <h2 class="text-2xl font-bold">Sign in</h2>
-    <p class="mt-2 text-sm text-stone-400">
+    <p class="text-eyebrow">Steam Ranger</p>
+    <h2 class="mt-2 text-2xl font-bold tracking-tight text-stone-50">Sign in</h2>
+    <p class="mt-2 text-body-muted">
       Uses your HOPS account via the Better HOPS Plus server — read-only roster views.
     </p>
     <form class="mt-6 space-y-4" @submit.prevent="submit">
@@ -43,7 +44,7 @@ async function submit() {
           type="text"
           autocomplete="username"
           required
-          class="mt-1 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 focus-visible:outline-amber-400"
+          class="input-field"
         />
       </label>
       <label class="block text-sm">
@@ -53,15 +54,13 @@ async function submit() {
           type="password"
           autocomplete="current-password"
           required
-          class="mt-1 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 focus-visible:outline-amber-400"
+          class="input-field"
         />
       </label>
-      <p v-if="error" class="text-sm text-red-300">{{ error }}</p>
-      <button
-        type="submit"
-        :disabled="loading"
-        class="w-full rounded-lg bg-ranger-burgundy px-4 py-2.5 font-semibold text-stone-50 transition hover:bg-red-900 disabled:opacity-50 duration-200"
-      >
+      <p v-if="error" class="rounded-lg border border-red-900/40 bg-red-950/30 px-3 py-2 text-sm text-red-200" role="alert">
+        {{ error }}
+      </p>
+      <button type="submit" :disabled="loading" class="btn-primary w-full">
         {{ loading ? 'Signing in…' : 'Continue' }}
       </button>
     </form>

@@ -4,6 +4,8 @@ import type { MyTurn } from '@bh/shared'
 import { onMounted, ref } from 'vue'
 import GlossaryTip from '../components/GlossaryTip.vue'
 import StatusChip from '../components/StatusChip.vue'
+import SkeletonBlock from '../components/SkeletonBlock.vue'
+import { formatAdelaideDate } from '@bh/shared/utils/adelaideDateTime'
 
 const api = createApiClient()
 const turns = ref<MyTurn[]>([])
@@ -21,25 +23,42 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <h1 class="text-2xl font-semibold">
-      My <GlossaryTip term-key="turn" label="roster" />
-    </h1>
-    <p v-if="loading" class="text-stone-400">Loading…</p>
-    <ul v-else class="space-y-3">
+    <header class="space-y-1">
+      <p class="text-eyebrow">Roster</p>
+      <h1 class="text-page-title">
+        My <GlossaryTip term-key="turn" label="roster" />
+      </h1>
+      <div class="divider-gold" aria-hidden="true" />
+    </header>
+
+    <div v-if="loading" class="space-y-3" aria-busy="true">
+      <div v-for="n in 4" :key="n" class="card-surface">
+        <SkeletonBlock :lines="3" />
+      </div>
+    </div>
+
+    <ul v-else-if="turns.length" class="space-y-3">
       <li
         v-for="t in turns"
         :key="t.id"
         v-motion-slide-visible-once-right
-        class="flex flex-col gap-2 rounded-xl border border-stone-800 bg-stone-900 p-4 sm:flex-row sm:items-center sm:justify-between"
+        class="card-interactive flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
-        <div>
-          <p class="font-medium">{{ t.roleLabel }}</p>
-          <p class="text-sm text-stone-400">{{ t.date }} · {{ t.period }}</p>
-          <p class="text-xs text-stone-500">{{ t.rowLabel }} / {{ t.columnLabel }}</p>
+        <div class="min-w-0 space-y-1">
+          <p class="text-lg font-semibold text-stone-50">{{ t.roleLabel }}</p>
+          <p class="text-body-muted">
+            <time :datetime="t.date">{{ formatAdelaideDate(t.date, 'long') }}</time>
+            <span aria-hidden="true"> · </span>
+            <span>{{ t.period }}</span>
+          </p>
+          <p class="text-xs text-stone-400">{{ t.rowLabel }} / {{ t.columnLabel }}</p>
         </div>
-        <StatusChip :status="t.status" />
+        <StatusChip :status="t.status" class="shrink-0 self-start sm:self-center" />
       </li>
     </ul>
-    <p v-if="!loading && turns.length === 0" class="text-stone-500">No upcoming turns in fixtures.</p>
+
+    <div v-else class="empty-state">
+      <p class="text-body-muted">No upcoming turns in fixtures.</p>
+    </div>
   </div>
 </template>
