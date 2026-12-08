@@ -3,6 +3,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { computed } from 'vue'
 import { useSessionStore } from '../stores/session'
 import {
+  BookOpenIcon,
   CalendarDaysIcon,
   HomeIcon,
   UserGroupIcon,
@@ -17,6 +18,7 @@ const nav = [
   { name: 'My roster', to: '/roster', icon: ClipboardDocumentListIcon },
   { name: 'Cover gaps', to: '/gaps', icon: UserGroupIcon },
   { name: 'Calendar', to: '/calendar', icon: CalendarDaysIcon },
+  { name: 'Glossary', to: '/glossary', icon: BookOpenIcon },
 ]
 
 const title = computed(() => {
@@ -32,14 +34,14 @@ const title = computed(() => {
     >
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4">
         <div>
-          <p class="text-eyebrow">Steam Ranger</p>
-          <h1 class="text-xl font-semibold tracking-tight text-stone-50 sm:text-2xl">{{ title }}</h1>
+          <p class="text-xs font-medium uppercase tracking-widest text-ranger-gold">Steam Ranger</p>
+          <h1 class="text-xl font-semibold tracking-tight">{{ title }}</h1>
         </div>
-        <div v-if="session.user" class="text-right text-sm text-stone-300">
+        <div v-if="session.user" class="text-right text-sm text-stone-400">
           <p>{{ session.user.displayName }}</p>
           <button
             type="button"
-            class="text-ranger-gold underline-offset-2 transition-colors duration-200 hover:text-ranger-gold-bright hover:underline focus-visible:outline-ranger-gold/80"
+            class="text-ranger-gold underline-offset-2 hover:underline focus-visible:outline-amber-400"
             @click="session.logout()"
           >
             Sign out
@@ -55,11 +57,11 @@ const title = computed(() => {
           v-for="item in nav"
           :key="item.to"
           :to="item.to"
-          class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-ranger-gold/80"
+          class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-amber-400"
           :class="
             route.path === item.to
-              ? 'bg-ranger-burgundy/40 text-ranger-gold-bright shadow-inner ring-1 ring-ranger-gold/25'
-              : 'text-stone-400 hover:bg-stone-900 hover:text-stone-100'
+              ? 'bg-stone-800 text-ranger-gold'
+              : 'text-stone-400 hover:bg-stone-900 hover:text-stone-200'
           "
         >
           <component :is="item.icon" class="size-5 shrink-0" aria-hidden="true" />
@@ -67,7 +69,7 @@ const title = computed(() => {
         </RouterLink>
       </nav>
     </header>
-    <main class="mx-auto max-w-5xl px-4 py-8">
+    <main class="mx-auto max-w-5xl px-4 py-6">
       <slot />
     </main>
   </div>
