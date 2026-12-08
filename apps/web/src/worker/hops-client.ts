@@ -29,13 +29,19 @@ function apiBase(env: Env): string {
   return (env.HOPS_API_BASE_URL || env.HOPS_BASE_URL || DEFAULT_HOPS_API_BASE_AU).replace(/\/$/, '')
 }
 
+export type HopsWorkerProfile = ReturnType<typeof mapAccountInfoToWorkerProfile>
+
 export async function hopsLogin(env: Env, username: string, password: string): Promise<{
-  profile: typeof fixtureProfile
+  profile: HopsWorkerProfile
   cookieBlob: string
 }> {
   if (useFixtures(env)) {
     return {
-      profile: { ...fixtureProfile, displayName: username || fixtureProfile.displayName },
+      profile: {
+        userId: fixtureProfile.userId,
+        displayName: username || fixtureProfile.displayName,
+        department: fixtureProfile.department,
+      },
       cookieBlob: `fixture:${username}`,
     }
   }
@@ -53,8 +59,14 @@ export async function hopsLogin(env: Env, username: string, password: string): P
   const token = loginJson.auth
   if (!token) throw new Error('HOPS login missing auth token')
   const profileRaw = await hopsGet(env, HOPS_UPSTREAM_PATHS.accountInfo, token)
-  const profile = mapAccountInfoToWorkerProfile(profileRaw as never)
-  return { profile, cookieBlob: token }
+  const mapped = mapAccountInfoToWorkerProfile(profileRaw as never)
+  return {
+    profile: {
+      ...mapped,
+      department: mapped.department ?? 'SteamRanger',
+    },
+    cookieBlob: token,
+  }
 }
 
 export async function hopsGet(
