@@ -14,11 +14,12 @@ struct UserProfile: Codable, Sendable, Equatable {
 struct ServiceDay: Codable, Sendable, Identifiable, Equatable {
     var id: String
     var date: String
+    var label: String
+    var serviceCode: String
     var serviceName: String
-    var serviceCode: String?
+    var emphasis: String?
     var departTime: String?
     var routeSummary: String?
-    var emphasis: String?
 }
 
 struct MyTurn: Codable, Sendable, Identifiable, Equatable {
@@ -28,6 +29,8 @@ struct MyTurn: Codable, Sendable, Identifiable, Equatable {
     var roleLabel: String
     var period: String?
     var status: String?
+    var startsAt: String?
+    var endsAt: String?
 }
 
 struct CoverGap: Codable, Sendable, Identifiable, Equatable {
@@ -49,6 +52,7 @@ struct OpsCalendarEntry: Codable, Sendable, Identifiable, Equatable {
     var description: String?
 }
 
+/// Matches BFF `DashboardSummary` (`GET /api/services/today`).
 struct TodayDashboard: Codable, Sendable, Equatable {
     var todayServices: [ServiceDay]
     var nextTurn: MyTurn?

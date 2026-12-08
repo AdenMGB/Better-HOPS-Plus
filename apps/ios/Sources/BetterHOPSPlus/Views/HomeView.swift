@@ -11,6 +11,8 @@ struct HomeView: View {
 
                     if state.isLoadingHome && state.dashboard == nil {
                         ProgressView("Loading dashboard…")
+                            .tint(SteamRangerTheme.gold)
+                            .foregroundStyle(SteamRangerTheme.textSecondary)
                     }
 
                     if let dashboard = state.dashboard {
@@ -18,14 +20,19 @@ struct HomeView: View {
                             Text("Today's services")
                                 .font(.headline)
                                 .foregroundStyle(SteamRangerTheme.gold)
-                            if dashboard.servicesToday.isEmpty {
-                                Text("No services scheduled today.")
-                                    .foregroundStyle(SteamRangerTheme.textSecondary)
+                            if dashboard.todayServices.isEmpty {
+                                SREmptyState(message: "No services scheduled today.")
                             } else {
-                                ForEach(dashboard.servicesToday) { service in
+                                ForEach(dashboard.todayServices) { service in
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(service.title)
+                                        if service.emphasis == "cockle-train" {
+                                            Text("Cockle Train")
+                                                .font(.caption2.weight(.bold))
+                                                .foregroundStyle(SteamRangerTheme.gold)
+                                        }
+                                        Text(service.label)
                                             .fontWeight(.semibold)
+                                            .foregroundStyle(SteamRangerTheme.textPrimary)
                                         Text(service.date)
                                             .font(.caption)
                                             .foregroundStyle(SteamRangerTheme.textSecondary)
@@ -35,7 +42,7 @@ struct HomeView: View {
                             }
                         }
 
-                        if let next = dashboard.myNextTurn {
+                        if let next = dashboard.nextTurn {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("My next turn")
                                     .font(.headline)
@@ -45,19 +52,18 @@ struct HomeView: View {
                         }
 
                         HStack {
-                            Label("\(dashboard.openGapsCount) gaps need cover", systemImage: "exclamationmark.triangle.fill")
+                            Label("\(dashboard.gapCount) gaps need cover", systemImage: "exclamationmark.triangle.fill")
                                 .foregroundStyle(SteamRangerTheme.vacant)
                             Spacer()
                         }
                         .srCard()
                     } else if !state.isLoadingHome {
-                        Text("Pull to refresh when online.")
-                            .foregroundStyle(SteamRangerTheme.textSecondary)
+                        SREmptyState(message: "Pull to refresh when online.")
                     }
                 }
                 .padding()
             }
-            .background(SteamRangerTheme.background)
+            .srScreenBackground()
             .navigationTitle("Home")
             .refreshable { await state.refreshHome() }
             .task { await state.refreshHome() }

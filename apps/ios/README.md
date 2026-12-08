@@ -6,30 +6,46 @@ Native SwiftUI client for the [Better HOPS Plus](https://github.com/AdenMGB/Bett
 
 - Tab bar: **Home**, **My Roster**, **Calendar**, **Cover Gaps**
 - `APIClient` against the Worker BFF (production or local dev)
-- `URLCache` (32 MB disk) plus **on-disk JSON snapshots** for dashboard, roster, and calendar when offline
-- Steam Ranger–styled dark UI (read-only; no HOPS mutations from the app)
+- `URLCache` (32 MB disk) plus **on-disk JSON snapshots** for dashboard, roster, calendar, and gaps when offline
+- Steam Ranger–styled dark UI with gold accents (aligned with `apps/web` Steam Ranger theme)
+- Read-only; no HOPS mutations from the app
 
 ## API contract (BFF)
 
 The iOS app talks only to **`https://bh.adenmgb.com/api/*`** (or dev). It does **not** embed HOPS credentials beyond the login form (session cookie is handled by `URLSession`).
 
-| Method | Path | Response shape (JSON) |
-|--------|------|------------------------|
-| `POST` | `/api/auth/login` | `{ "ok": true, "user": { "id", "display_name", "email?" } }` |
-| `POST` | `/api/auth/logout` | `204` / empty |
-| `GET` | `/api/me` | `{ "id", "display_name", "email?" }` |
-| `GET` | `/api/services/today` | `TodayDashboard` — `services_today[]`, `my_next_turn?`, `open_gaps_count`, `updated_at?`, `sync_meta?` |
-| `GET` | `/api/roster/me` | `{ "items": [MyTurn…], "sync_meta?" }` |
-| `GET` | `/api/roster/gaps` | `{ "items": [CoverGap…], "sync_meta?" }` |
-| `GET` | `/api/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` | `{ "items": [OpsCalendarEntry…], "sync_meta?" }` |
+Responses use the same envelope as `@bh/shared` (`{ "data": …, "syncMeta": … }`) with **camelCase** field names on the wire.
 
-Field names use **snake_case** on the wire (`APIClient` uses `JSONEncoder`/`JSONDecoder` snake_case strategies).
+| Method | Path | `data` shape |
+|--------|------|----------------|
+| `POST` | `/api/auth/login` | `UserProfile` `{ id, displayName, department? }` |
+| `POST` | `/api/auth/logout` | `{ ok: true }` |
+| `GET` | `/api/me` | `UserProfile` |
+| `GET` | `/api/services/today` | `TodayDashboard` — `todayServices[]`, `nextTurn?`, `gapCount` |
+| `GET` | `/api/roster/me` | `[MyTurn]` |
+| `GET` | `/api/roster/gaps` | `[CoverGap]` |
+| `GET` | `/api/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` | `[OpsCalendarEntry]` |
 
 ### Local development
 
 - Production base URL: `https://bh.adenmgb.com/api`
 - Dev (DEBUG builds): `http://127.0.0.1:8787/api` (Wrangler dev)
 - Force production in debug: `BHP_API_ENV=production`
+
+## Offline snapshots
+
+When a authenticated GET succeeds, `APIClient` writes the decoded **`data`** payload to disk. On transport or server failure, the client returns the last saved payload and marks the session as offline.
+
+| Concern | Behavior |
+|---------|----------|
+| Storage location | `Application Support/BetterHOPSPlus/offline/` |
+| Files | `dashboard.json`, `roster_me.json`, `calendar.json`, `gaps.json` |
+| Write timing | After each successful network response (atomic write) |
+| Read timing | When `URLSession` throws or returns a non-success status and a snapshot file exists |
+| UI signal | `OfflineBanner` on each tab when `AppState.usingOfflineData` is true; `lastSnapshotAt` is the file modification date |
+| Calendar range | Calendar tab queries roughly one month back through two months ahead; the cached snapshot is the **last successful range response** (not merged across ranges) |
+
+`URLCache` may still serve stale HTTP cache entries; snapshots are the explicit offline contract for roster, calendar, dashboard, and gaps.
 
 ## xtool setup on Linux
 
@@ -79,6 +95,17 @@ When Swift is installed with the iOS SDK:
 ```bash
 swift test
 ```
+
+### Linux agent verification
+
+A full `xtool dev build` is not available on typical Linux agents without the Darwin SDK. To sanity-check sources locally:
+
+```bash
+# Optional: host Swift only (no iOS SDK) — parse-check library sources
+swift build 2>/dev/null || true
+```
+
+Review `Package.swift`, model/view name alignment, and `APIClient` envelope decoding before merge.
 
 ## Project layout
 

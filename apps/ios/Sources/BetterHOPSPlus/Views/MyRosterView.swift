@@ -6,7 +6,7 @@ struct TurnRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(turn.role)
+                Text(turn.roleLabel)
                     .fontWeight(.semibold)
                 Spacer()
                 if let status = turn.status {
@@ -18,13 +18,13 @@ struct TurnRow: View {
                         .clipShape(Capsule())
                 }
             }
-            if let service = turn.serviceName {
-                Text(service)
+            if let period = turn.period, !period.isEmpty {
+                Text(period)
                     .foregroundStyle(SteamRangerTheme.textSecondary)
             }
             HStack {
                 Text(turn.date)
-                if let start = turn.startTime {
+                if let start = turn.startsAt {
                     Text("· \(start)")
                 }
             }
@@ -51,19 +51,19 @@ struct MyRosterView: View {
                 if state.myTurns.isEmpty {
                     if state.isLoadingRoster {
                         ProgressView("Loading roster…")
+                            .tint(SteamRangerTheme.gold)
                     } else {
-                        Text("No upcoming turns.")
-                            .foregroundStyle(SteamRangerTheme.textSecondary)
+                        SREmptyState(message: "No upcoming turns on your roster.")
                     }
                 } else {
                     ForEach(state.myTurns) { turn in
                         TurnRow(turn: turn)
                             .listRowBackground(SteamRangerTheme.background)
+                            .listRowSeparator(.hidden)
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(SteamRangerTheme.background)
+            .srListChrome()
             .navigationTitle("My Roster")
             .refreshable { await state.refreshRoster() }
             .task { await state.refreshRoster() }

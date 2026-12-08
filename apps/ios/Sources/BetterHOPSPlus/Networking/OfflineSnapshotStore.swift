@@ -9,7 +9,7 @@ enum SnapshotResource: String, CaseIterable, Sendable {
     var filename: String { "\(rawValue).json" }
 }
 
-/// Persists last successful API payloads for offline use (calendar, roster, dashboard).
+/// Persists last successful BFF `data` payloads for offline use (dashboard, roster, calendar, gaps).
 actor OfflineSnapshotStore {
     static let shared = OfflineSnapshotStore()
 

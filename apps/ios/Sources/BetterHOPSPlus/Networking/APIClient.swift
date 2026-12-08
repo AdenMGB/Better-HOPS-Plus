@@ -23,6 +23,11 @@ enum APIError: LocalizedError, Sendable {
     }
 }
 
+enum APIFetchSource: Sendable {
+    case network
+    case offlineSnapshot
+}
+
 /// HTTP client for the Better HOPS Plus BFF (`/api/*`).
 final class APIClient: Sendable {
     static let shared = APIClient()
@@ -66,11 +71,8 @@ final class APIClient: Sendable {
 
     func login(username: String, password: String) async throws -> UserProfile {
         let body = LoginRequest(username: username, password: password)
-        let response: LoginResponse = try await post("auth/login", body: body)
-        guard response.ok, let user = response.user else {
-            throw APIError.unauthorized
-        }
-        return user
+        let envelope: ApiEnvelope<UserProfile> = try await post("auth/login", body: body)
+        return envelope.data
     }
 
     func logout() async {
@@ -78,10 +80,11 @@ final class APIClient: Sendable {
     }
 
     func fetchMe() async throws -> UserProfile {
-        try await get("me")
+        let envelope: ApiEnvelope<UserProfile> = try await getEnvelope("me")
+        return envelope.data
     }
 
-    func fetchDashboard(allowCacheFallback: Bool = true) async throws -> TodayDashboard {
+    func fetchDashboard(allowCacheFallback: Bool = true) async throws -> (TodayDashboard, APIFetchSource) {
         try await fetchWithSnapshot(
             path: "services/today",
             resource: .dashboard,
@@ -89,41 +92,38 @@ final class APIClient: Sendable {
         )
     }
 
-    func fetchMyRoster(allowCacheFallback: Bool = true) async throws -> [MyTurn] {
-        let envelope: ListEnvelope<MyTurn> = try await fetchWithSnapshot(
+    func fetchMyRoster(allowCacheFallback: Bool = true) async throws -> ([MyTurn], APIFetchSource) {
+        try await fetchWithSnapshot(
             path: "roster/me",
             resource: .rosterMe,
             allowCacheFallback: allowCacheFallback
         )
-        return envelope.items
     }
 
-    func fetchCalendar(from: Date, to: Date, allowCacheFallback: Bool = true) async throws -> [OpsCalendarEntry] {
+    func fetchCalendar(from: Date, to: Date, allowCacheFallback: Bool = true) async throws -> ([OpsCalendarEntry], APIFetchSource) {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
         let query = [
             URLQueryItem(name: "from", value: formatter.string(from: from)),
             URLQueryItem(name: "to", value: formatter.string(from: to)),
         ]
-        let envelope: ListEnvelope<OpsCalendarEntry> = try await fetchWithSnapshot(
+        return try await fetchWithSnapshot(
             path: "calendar",
             query: query,
             resource: .calendar,
             allowCacheFallback: allowCacheFallback
         )
-        return envelope.items
     }
 
-    func fetchCoverGaps(allowCacheFallback: Bool = true) async throws -> [CoverGap] {
-        let envelope: ListEnvelope<CoverGap> = try await fetchWithSnapshot(
+    func fetchCoverGaps(allowCacheFallback: Bool = true) async throws -> ([CoverGap], APIFetchSource) {
+        try await fetchWithSnapshot(
             path: "roster/gaps",
             resource: .gaps,
             allowCacheFallback: allowCacheFallback
         )
-        return envelope.items
     }
 
-  // MARK: - Core request helpers
+    // MARK: - Core request helpers
 
     private struct EmptyBody: Encodable {}
 
@@ -132,23 +132,23 @@ final class APIClient: Sendable {
         query: [URLQueryItem] = [],
         resource: SnapshotResource,
         allowCacheFallback: Bool
-    ) async throws -> T {
+    ) async throws -> (T, APIFetchSource) {
         do {
-            let value: T = try await get(path, query: query)
-            await snapshots.save(value, resource: resource)
-            return value
+            let envelope: ApiEnvelope<T> = try await getEnvelope(path, query: query)
+            await snapshots.save(envelope.data, resource: resource)
+            return (envelope.data, .network)
         } catch {
             if allowCacheFallback, let cached: T = await snapshots.load(T.self, resource: resource) {
-                return cached
+                return (cached, .offlineSnapshot)
             }
             throw error
         }
     }
 
-    private func get<T: Decodable>(
+    private func getEnvelope<T: Decodable>(
         _ path: String,
         query: [URLQueryItem] = []
-    ) async throws -> T {
+    ) async throws -> ApiEnvelope<T> {
         let request = try makeRequest(path: path, method: "GET", query: query)
         return try await perform(request)
     }
