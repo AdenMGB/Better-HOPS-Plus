@@ -32,11 +32,11 @@ Set `apps/web/.dev.vars` from `.dev.vars.example` (never commit secrets).
 | `HOPS_SERVICE_USERNAME` | Secret (optional) | Server-side HOPS login; CI syncs to Worker when set |
 | `HOPS_SERVICE_PASSWORD` | Secret (optional) | Server-side HOPS login; CI syncs to Worker when set |
 
-Rotate any credentials that were ever pasted into chat.
+Rotate any credentials that were ever pasted into chat — see [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Quick deploy unblock
 
-Until GitHub repository secrets **`CLOUDFLARE_API_TOKEN`** and **`CLOUDFLARE_ACCOUNT_ID`** are set, `.github/workflows/deploy.yml` cannot deploy or run D1 migrations. After `wrangler d1 create better-hops-db`, set repository variable or secret **`D1_DATABASE_ID`** *or* commit the real `database_id` in `apps/web/wrangler.toml` and `packages/db/wrangler.toml`, then add repository secrets **`SESSION_SIGNING_SECRET`** (recommended) and optional **`HOPS_SERVICE_USERNAME`** / **`HOPS_SERVICE_PASSWORD`** so deploy can sync them to the Worker, or set them with `wrangler secret put`. Step-by-step: [docs/deploy.md](docs/deploy.md).
+Until GitHub repository secrets **`CLOUDFLARE_API_TOKEN`** and **`CLOUDFLARE_ACCOUNT_ID`** are set, `.github/workflows/deploy.yml` cannot deploy. With only those two secrets, CI can **create or reuse** remote D1 `better-hops-db` automatically (optional variable **`D1_DATABASE_ID`** skips lookup). Add **`SESSION_SIGNING_SECRET`** (recommended) and optional **`HOPS_*`** secrets for Worker sync, attach **`bh.adenmgb.com`** to the Worker, then run deploy — CI verifies **`/api/health` → 200**. Step-by-step: [docs/deploy.md](docs/deploy.md).
 
 ## HOPS
 
