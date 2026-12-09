@@ -6,6 +6,19 @@
 - Custom domain: `bh.adenmgb.com`
 - D1: `better-hops-db`
 
+## Cloudflare API token (GitHub `CLOUDFLARE_API_TOKEN`)
+
+Create a **Custom token** in the [Cloudflare dashboard](https://dash.cloudflare.com/profile/api-tokens) with at least:
+
+| Permission | Scope |
+|------------|--------|
+| Account → **D1** → Edit | Your account |
+| Account → **Workers Scripts** → Edit | Your account |
+| Account → **Workers KV Storage** → Edit | Your account (Wrangler may validate bindings) |
+| Zone → **Workers Routes** → Edit | `adenmgb.com` (if routing via zone; optional if using dashboard custom domains only) |
+
+Include **Account Resources** → your account. Paste the token value only into [GitHub Actions secrets](https://github.com/AdenMGB/Better-HOPS-Plus/settings/secrets/actions) as `CLOUDFLARE_API_TOKEN`, and set `CLOUDFLARE_ACCOUNT_ID` to the account id from the dashboard URL or **Workers & Pages** overview.
+
 ## Bootstrap D1
 
 ```bash
