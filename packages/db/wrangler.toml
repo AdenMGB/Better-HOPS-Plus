@@ -4,4 +4,4 @@ compatibility_date = "2024-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "better-hops-db"
-database_id = "00000000-0000-4000-8000-0000000b0001"
+database_id = "94ac16e1-0740-47c2-a7bd-09e68fb359d2"
