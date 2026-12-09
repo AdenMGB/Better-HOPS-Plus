@@ -74,3 +74,5 @@ Rotate any credentials that were ever pasted into chat (see README).
 ## DNS
 
 Ensure `bh.adenmgb.com` is attached to the Worker route in Cloudflare (Wrangler `routes` custom_domain or dashboard).
+
+After a successful deploy, run the production checks in [verification.md](./verification.md).
