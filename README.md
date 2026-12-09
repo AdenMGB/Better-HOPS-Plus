@@ -32,7 +32,7 @@ Set `apps/web/.dev.vars` from `.dev.vars.example` (never commit secrets).
 | `HOPS_SERVICE_USERNAME` | Secret (optional) | Server-side HOPS login; CI syncs to Worker when set |
 | `HOPS_SERVICE_PASSWORD` | Secret (optional) | Server-side HOPS login; CI syncs to Worker when set |
 
-Rotate any credentials that were ever pasted into chat.
+Rotate any credentials that were ever pasted into chat — see [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Quick deploy unblock
 
